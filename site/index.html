@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DevOps End Sem Project — UC11: Static Website CI/CD</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="container">
+    <!-- Header Section: Project Title and Active Environment Badge -->
+    <header class="card hero-card">
+      <div class="hero-top">
+        <span class="tag">AWS S3 + CloudFront (OAC) + CodePipeline</span>
+        <div class="env-wrapper" aria-label="Active deployment environment">
+          <span class="env-label">Active Environment:</span>
+          <!-- __ENV_NAME__ is replaced during CodeBuild pre_build phase -->
+          <span id="env-badge" class="env-badge">__ENV_NAME__</span>
+        </div>
+      </div>
+
+      <h1>DevOps End Sem Project — UC11: Static Website CI/CD</h1>
+      <p class="subtitle">
+        Automated multi-environment static website delivery using private Amazon S3 buckets,
+        CloudFront Origin Access Control (OAC), and AWS CodeBuild minification &amp; cache invalidation.
+      </p>
+    </header>
+
+    <!-- Architecture Highlights -->
+    <section class="grid" aria-label="Architecture overview">
+      <article class="card info-card">
+        <h2>Private S3 Origin</h2>
+        <p>Static assets are stored in environment-specific private S3 buckets with public access blocked.</p>
+      </article>
+      <article class="card info-card">
+        <h2>CloudFront + OAC</h2>
+        <p>Global HTTPS edge caching with Origin Access Control signing requests securely to S3.</p>
+      </article>
+      <article class="card info-card">
+        <h2>Multi-Env CI/CD</h2>
+        <p>CodeBuild injects environment tags, minifies assets, syncs to S3, and invalidates edge cache.</p>
+      </article>
+    </section>
+
+    <!-- Live Deployment Verification Panel -->
+    <section class="card status-card" aria-label="Deployment status verification">
+      <div class="status-header">
+        <div>
+          <h2>Deployment Verification Check</h2>
+          <p class="muted">Click below during demo to verify runtime environment, host, and JS execution.</p>
+        </div>
+        <button id="status-btn" type="button" class="btn-primary">
+          Check Deployment Status
+        </button>
+      </div>
+
+      <div id="status-output" class="status-output" role="status" aria-live="polite">
+        <p class="status-placeholder">Ready to verify deployment. Click "Check Deployment Status".</p>
+      </div>
+    </section>
+
+    <!-- Project Team Section -->
+    <section class="card team-card" aria-label="Project team members">
+      <h2>Project Team</h2>
+      <ul class="team-list">
+        <li class="team-member">
+          <span class="member-dot" aria-hidden="true"></span>
+          <span>Shubham Yadav | Roll No: 2400290130166 | IT-C | 3rd Year</span>
+        </li>
+        <li class="team-member">
+          <span class="member-dot" aria-hidden="true"></span>
+          <span>Riya Govind Rao | Roll No: 2400290130145 | IT-C | 3rd Year</span>
+        </li>
+      </ul>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
+

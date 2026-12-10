@@ -1,0 +1,71 @@
+version: 0.2
+
+# AWS CodeBuild specification for UC11: Static Website CI/CD
+# Expected CodeBuild environment variables (set via Terraform, no hardcoded secrets):
+#   ENV_NAME        - Target environment name (defaults to "staging" if unset)
+#   TARGET_BUCKET   - Private S3 bucket name for this environment
+#   DISTRIBUTION_ID - CloudFront distribution ID for cache invalidation
+
+phases:
+  install:
+    runtime-versions:
+      nodejs: 20
+    commands:
+      # Install CLI minifiers globally inside the build container
+      - npm install -g html-minifier-terser clean-css-cli terser
+
+  pre_build:
+    commands:
+      - ENV_VALUE="${ENV_NAME:-staging}"
+      - echo "Preparing build for environment -> $ENV_VALUE"
+      - rm -rf dist
+      - mkdir -p dist
+      # Copy static assets from site/ into dist/
+      - cp -r site/* dist/
+      # Replace __ENV_NAME__ placeholder in dist/index.html safely using Node.js
+      - |
+        node -e "
+          const fs = require('fs');
+          const envName = process.env.ENV_NAME || 'staging';
+          const html = fs.readFileSync('site/index.html', 'utf8').replace(/__ENV_NAME__/g, envName);
+          fs.writeFileSync('dist/index.html', html, 'utf8');
+        "
+
+  build:
+    commands:
+      - echo "Minifying HTML, CSS, and JS in dist/..."
+      - html-minifier-terser --collapse-whitespace --remove-comments --minify-css true --minify-js true -o dist/index.html dist/index.html
+      - cleancss -o dist/styles.css dist/styles.css
+      - terser dist/app.js --compress --mangle -o dist/app.js
+      - ls -lh dist/
+
+  post_build:
+    commands:
+      # Abort deployment steps if the build phase failed
+      - |
+        if [ "${CODEBUILD_BUILD_SUCCEEDING:-1}" = "0" ]; then
+          echo "Build failed. Skipping S3 sync and CloudFront invalidation."
+          exit 1
+        fi
+      # Sync minified files to the environment S3 bucket only when TARGET_BUCKET is set
+      - |
+        if [ -n "$TARGET_BUCKET" ]; then
+          echo "Syncing dist/ to s3://$TARGET_BUCKET ..."
+          aws s3 sync dist/ "s3://$TARGET_BUCKET" --delete
+        else
+          echo "TARGET_BUCKET is not set. Skipping S3 sync."
+        fi
+      # Invalidate CloudFront edge cache only when DISTRIBUTION_ID is set
+      - |
+        if [ -n "$DISTRIBUTION_ID" ]; then
+          echo "Creating CloudFront invalidation for distribution $DISTRIBUTION_ID ..."
+          aws cloudfront create-invalidation --distribution-id "$DISTRIBUTION_ID" --paths "/*"
+        else
+          echo "DISTRIBUTION_ID is not set. Skipping CloudFront invalidation."
+        fi
+
+artifacts:
+  files:
+    - "**/*"
+  base-directory: dist
+
