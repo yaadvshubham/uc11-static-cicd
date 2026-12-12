@@ -1,0 +1,267 @@
+<mxfile host="app.diagrams.net" modified="2026-12-12T17:45:00.000Z" agent="Antigravity" version="24.7.17" type="device">
+  <diagram id="uc11-arch" name="UC11 Static Website CI/CD Architecture">
+    <mxGraphModel dx="1560" dy="920" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1760" pageHeight="1200" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- Title & Project Subtitle -->
+        <mxCell id="title" value="UC11: Multi-Environment Static Website CI/CD Architecture (AWS S3 + CloudFront OAC + CodePipeline)" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=20;fontStyle=1;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="120" y="20" width="1520" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="subtitle" value="IT317E DevOps End Sem Project | Shubham Yadav &amp; Riya Govind Rao (IT-C, 3rd Year) | Region: us-east-1 | ForceDestroy=true (Lab Cleanup)" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=13;fontStyle=0;fontColor=#475569;" vertex="1" parent="1">
+          <mxGeometry x="120" y="54" width="1520" height="26" as="geometry" />
+        </mxCell>
+
+        <!-- Row 1: Source, GitHub, CodeConnections, Artifacts S3 -->
+        <mxCell id="dev" value="Developer&#xa;(Local PC / Git)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E2E8F0;strokeColor=#475569;fontStyle=1;fontSize=13;fontColor=#0F172A;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="120" y="105" width="200" height="75" as="geometry" />
+        </mxCell>
+
+        <mxCell id="github" value="GitHub Repository&#xa;yaadvshubham/uc11-static-cicd&#xa;(Branch: main)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DBEAFE;strokeColor=#2563EB;fontStyle=1;fontSize=13;fontColor=#1E3A8A;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="430" y="105" width="300" height="75" as="geometry" />
+        </mxCell>
+
+        <mxCell id="codestar" value="AWS CodeConnections&#xa;(CodeStarSourceConnection)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E0E7FF;strokeColor=#4F46E5;fontStyle=1;fontSize=13;fontColor=#312E81;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="840" y="105" width="280" height="75" as="geometry" />
+        </mxCell>
+
+        <mxCell id="artifacts" value="Pipeline Artifacts S3 Bucket&#xa;Block Public Access: ON&#xa;ForceDestroy=true (us-east-1)" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=12;fillColor=#F1F5F9;strokeColor=#64748B;fontStyle=1;fontSize=12;fontColor=#0F172A;spacing=6;" vertex="1" parent="1">
+          <mxGeometry x="1350" y="95" width="260" height="95" as="geometry" />
+        </mxCell>
+
+        <!-- Row 2: AWS CodePipeline Container -->
+        <mxCell id="pipeline_box" value="AWS CodePipeline (uc11-dept-portal-pipeline)" style="swimlane;whiteSpace=wrap;html=1;startSize=32;fillColor=#EFF6FF;strokeColor=#1D4ED8;fontStyle=1;fontSize=14;fontColor=#1E3A8A;rounded=1;" vertex="1" parent="1">
+          <mxGeometry x="150" y="235" width="1460" height="135" as="geometry" />
+        </mxCell>
+
+        <mxCell id="stage_source" value="1. Source&#xa;GitHub (main)&#xa;Output: source_output" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#2563EB;fontStyle=1;fontSize=12;fontColor=#0F172A;spacing=6;" vertex="1" parent="pipeline_box">
+          <mxGeometry x="45" y="48" width="250" height="66" as="geometry" />
+        </mxCell>
+
+        <mxCell id="stage_staging" value="2. Deploy_Staging&#xa;CodeBuild (ENV_NAME=staging)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEF3C7;strokeColor=#D97706;fontStyle=1;fontSize=12;fontColor=#78350F;spacing=6;" vertex="1" parent="pipeline_box">
+          <mxGeometry x="395" y="48" width="280" height="66" as="geometry" />
+        </mxCell>
+
+        <mxCell id="stage_approval" value="3. Approve_Production&#xa;Manual Approval Gate" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FCE7F3;strokeColor=#DB2777;fontStyle=1;fontSize=12;fontColor=#831843;spacing=6;" vertex="1" parent="pipeline_box">
+          <mxGeometry x="775" y="48" width="260" height="66" as="geometry" />
+        </mxCell>
+
+        <mxCell id="stage_prod" value="4. Deploy_Production&#xa;CodeBuild (ENV_NAME=prod)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#D1FAE5;strokeColor=#059669;fontStyle=1;fontSize=12;fontColor=#064E3B;spacing=6;" vertex="1" parent="pipeline_box">
+          <mxGeometry x="1135" y="48" width="280" height="66" as="geometry" />
+        </mxCell>
+
+        <!-- Row 3: CodeBuild Projects & IAM Least-Privilege Box -->
+        <mxCell id="cb_staging" value="AWS CodeBuild: Staging (buildspec.yml)&#xa;1. Replace __ENV_NAME__ -&gt; staging&#xa;2. Minify HTML/CSS/JS (site/ -&gt; dist/)&#xa;3. aws s3 sync dist/ --delete&#xa;4. CloudFront create-invalidation /*" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFBEB;strokeColor=#D97706;fontSize=12;fontColor=#78350F;align=left;spacingLeft=14;spacingRight=10;spacingTop=8;spacingBottom=8;" vertex="1" parent="1">
+          <mxGeometry x="160" y="425" width="390" height="135" as="geometry" />
+        </mxCell>
+
+        <mxCell id="iam_box" value="IAM Roles &amp; Least Privilege (No Hardcoded Keys)&#xa;• CodeBuild Role: S3 sync (staging/prod buckets),&#xa;  cloudfront:CreateInvalidation, CloudWatch Logs, Artifacts S3&#xa;• CodePipeline Role: CodeConnections (UseConnection),&#xa;  CodeBuild StartBuild/BatchGetBuilds, Artifacts S3&#xa;• Region: us-east-1 | S3 ForceDestroy=true (Lab Cleanup)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F8FAFC;strokeColor=#475569;dashed=1;fontSize=11.5;fontColor=#1E293B;align=left;spacingLeft=14;spacingRight=12;spacingTop=8;spacingBottom=8;" vertex="1" parent="1">
+          <mxGeometry x="640" y="425" width="480" height="135" as="geometry" />
+        </mxCell>
+
+        <mxCell id="cb_prod" value="AWS CodeBuild: Production (buildspec.yml)&#xa;1. Replace __ENV_NAME__ -&gt; prod&#xa;2. Minify HTML/CSS/JS (site/ -&gt; dist/)&#xa;3. aws s3 sync dist/ --delete&#xa;4. CloudFront create-invalidation /*" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ECFDF5;strokeColor=#059669;fontSize=12;fontColor=#064E3B;align=left;spacingLeft=14;spacingRight=10;spacingTop=8;spacingBottom=8;" vertex="1" parent="1">
+          <mxGeometry x="1210" y="425" width="390" height="135" as="geometry" />
+        </mxCell>
+
+        <!-- Row 4: Staging & Production Environments -->
+        <mxCell id="env_staging_box" value="Staging Environment (us-east-1)" style="swimlane;whiteSpace=wrap;html=1;startSize=32;fillColor=#FFFBEB;strokeColor=#D97706;fontStyle=1;fontSize=14;fontColor=#78350F;rounded=1;" vertex="1" parent="1">
+          <mxGeometry x="120" y="615" width="710" height="295" as="geometry" />
+        </mxCell>
+
+        <mxCell id="s3_staging" value="Staging Private S3 Bucket&#xa;Block Public Access: ALL ON&#xa;Policy: CloudFront SourceArn Only&#xa;ForceDestroy=true" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=14;fillColor=#FEF3C7;strokeColor=#B45309;fontStyle=1;fontSize=12;fontColor=#78350F;spacing=6;" vertex="1" parent="env_staging_box">
+          <mxGeometry x="25" y="55" width="235" height="105" as="geometry" />
+        </mxCell>
+
+        <mxCell id="oac_staging" value="Origin Access Control (OAC)&#xa;SigV4 Signed Requests" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#D97706;fontStyle=1;fontSize=11.5;fontColor=#78350F;spacing=6;" vertex="1" parent="env_staging_box">
+          <mxGeometry x="320" y="75" width="155" height="65" as="geometry" />
+        </mxCell>
+
+        <mxCell id="cf_staging" value="Staging CloudFront&#xa;HTTPS (redirect-to-https)&#xa;Root: index.html" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FDE68A;strokeColor=#B45309;fontStyle=1;fontSize=12;fontColor=#78350F;spacing=6;" vertex="1" parent="env_staging_box">
+          <mxGeometry x="520" y="62" width="165" height="90" as="geometry" />
+        </mxCell>
+
+        <mxCell id="user_staging" value="End Users / QA Tester&#xa;(Staging URL Verification)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#475569;fontStyle=1;fontSize=12;fontColor=#0F172A;spacing=6;" vertex="1" parent="env_staging_box">
+          <mxGeometry x="505" y="205" width="180" height="65" as="geometry" />
+        </mxCell>
+
+        <mxCell id="env_prod_box" value="Production Environment (us-east-1)" style="swimlane;whiteSpace=wrap;html=1;startSize=32;fillColor=#ECFDF5;strokeColor=#059669;fontStyle=1;fontSize=14;fontColor=#064E3B;rounded=1;" vertex="1" parent="1">
+          <mxGeometry x="930" y="615" width="710" height="295" as="geometry" />
+        </mxCell>
+
+        <mxCell id="s3_prod" value="Prod Private S3 Bucket&#xa;Block Public Access: ALL ON&#xa;Policy: CloudFront SourceArn Only&#xa;ForceDestroy=true" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=14;fillColor=#D1FAE5;strokeColor=#047857;fontStyle=1;fontSize=12;fontColor=#064E3B;spacing=6;" vertex="1" parent="env_prod_box">
+          <mxGeometry x="25" y="55" width="235" height="105" as="geometry" />
+        </mxCell>
+
+        <mxCell id="oac_prod" value="Origin Access Control (OAC)&#xa;SigV4 Signed Requests" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#059669;fontStyle=1;fontSize=11.5;fontColor=#064E3B;spacing=6;" vertex="1" parent="env_prod_box">
+          <mxGeometry x="320" y="75" width="155" height="65" as="geometry" />
+        </mxCell>
+
+        <mxCell id="cf_prod" value="Prod CloudFront&#xa;HTTPS (redirect-to-https)&#xa;Root: index.html" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#A7F3D0;strokeColor=#047857;fontStyle=1;fontSize=12;fontColor=#064E3B;spacing=6;" vertex="1" parent="env_prod_box">
+          <mxGeometry x="520" y="62" width="165" height="90" as="geometry" />
+        </mxCell>
+
+        <mxCell id="user_prod" value="End Users&#xa;(Live Production Traffic)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#475569;fontStyle=1;fontSize=12;fontColor=#0F172A;spacing=6;" vertex="1" parent="env_prod_box">
+          <mxGeometry x="505" y="205" width="180" height="65" as="geometry" />
+        </mxCell>
+
+        <!-- Row 5: Monitoring & Failure Alerting -->
+        <mxCell id="mon_box" value="Monitoring &amp; Failure Alerting" style="swimlane;whiteSpace=wrap;html=1;startSize=30;fillColor=#FEF2F2;strokeColor=#DC2626;fontStyle=1;fontSize=14;fontColor=#7F1D1D;rounded=1;" vertex="1" parent="1">
+          <mxGeometry x="300" y="980" width="1160" height="155" as="geometry" />
+        </mxCell>
+
+        <mxCell id="cw_alarm" value="CloudWatch Metric Alarm&#xa;uc11-build-failure-alarm&#xa;(AWS/CodeBuild FailedBuilds &gt;= 1)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEE2E2;strokeColor=#DC2626;fontStyle=1;fontSize=12;fontColor=#7F1D1D;spacing=6;" vertex="1" parent="mon_box">
+          <mxGeometry x="50" y="50" width="300" height="78" as="geometry" />
+        </mxCell>
+
+        <mxCell id="sns_topic" value="Amazon SNS Topic&#xa;uc11-pipeline-alerts" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FECACA;strokeColor=#B91C1C;fontStyle=1;fontSize=12;fontColor=#7F1D1D;spacing=6;" vertex="1" parent="mon_box">
+          <mxGeometry x="450" y="50" width="260" height="78" as="geometry" />
+        </mxCell>
+
+        <mxCell id="subscribers" value="Ops / Team Notifications&#xa;(Email / Subscribers)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#DC2626;fontStyle=1;fontSize=12;fontColor=#7F1D1D;spacing=6;" vertex="1" parent="mon_box">
+          <mxGeometry x="810" y="50" width="290" height="78" as="geometry" />
+        </mxCell>
+
+        <!-- Edges: Row 1 & CodePipeline -->
+        <mxCell id="e1" value="git push main" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#334155;strokeWidth=2;fontSize=11;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="dev" target="github">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="e2" value="Webhook" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#2563EB;strokeWidth=2;fontSize=11;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="github" target="codestar">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="e3" value="Trigger Pipeline" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#4F46E5;strokeWidth=2;fontSize=11;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="codestar" target="stage_source">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="980" y="205" />
+              <mxPoint x="320" y="205" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="e4" value="Store Artifacts" style="edgeStyle=orthogonalEdgeStyle;rounded=1;dashed=1;html=1;strokeColor=#64748B;strokeWidth=1.5;fontSize=11;labelBackgroundColor=#FFFFFF;exitX=0.91;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="pipeline_box" target="artifacts">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Pipeline internal stage arrows -->
+        <mxCell id="e_p1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#1D4ED8;strokeWidth=2;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="pipeline_box" source="stage_source" target="stage_staging">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_p2" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#1D4ED8;strokeWidth=2;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="pipeline_box" source="stage_staging" target="stage_approval">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_p3" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#1D4ED8;strokeWidth=2;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="pipeline_box" source="stage_approval" target="stage_prod">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Pipeline Stages to CodeBuild (cleanly in y=370..425 gutter) -->
+        <mxCell id="e_cb1" value="Trigger Build" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#D97706;strokeWidth=2;fontSize=11;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="stage_staging" target="cb_staging">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="685" y="395" />
+              <mxPoint x="355" y="395" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_cb2" value="Trigger Build" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#059669;strokeWidth=2;fontSize=11;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="stage_prod" target="cb_prod">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1425" y="395" />
+              <mxPoint x="1405" y="395" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- IAM Roles scoped links -->
+        <mxCell id="e_iam_pipe" value="Assumes Role" style="edgeStyle=orthogonalEdgeStyle;rounded=1;dashed=1;html=1;strokeColor=#475569;strokeWidth=1.5;fontSize=10.5;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="iam_box" target="pipeline_box">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_iam_stg" value="Scoped Role" style="edgeStyle=orthogonalEdgeStyle;rounded=1;dashed=1;html=1;strokeColor=#475569;strokeWidth=1.5;fontSize=10.5;labelBackgroundColor=#FFFFFF;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="iam_box" target="cb_staging">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_iam_prod" value="Scoped Role" style="edgeStyle=orthogonalEdgeStyle;rounded=1;dashed=1;html=1;strokeColor=#475569;strokeWidth=1.5;fontSize=10.5;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="iam_box" target="cb_prod">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- CodeBuild to Staging S3 & CloudFront (cleanly in y=560..615 gutter) -->
+        <mxCell id="e_stg_s3" value="s3 sync --delete" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#B45309;strokeWidth=2;fontSize=11;labelBackgroundColor=#FFFFFF;exitX=0.27;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="cb_staging" target="s3_staging">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_stg_cf" value="invalidate /*" style="edgeStyle=orthogonalEdgeStyle;rounded=1;dashed=1;html=1;strokeColor=#B45309;strokeWidth=2;fontSize=11;labelBackgroundColor=#FFFFFF;exitX=0.82;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="cb_staging" target="cf_staging">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="480" y="590" />
+              <mxPoint x="723" y="590" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- CodeBuild to Prod S3 & CloudFront (cleanly in y=560..615 gutter) -->
+        <mxCell id="e_prod_s3" value="s3 sync --delete" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#047857;strokeWidth=2;fontSize=11;labelBackgroundColor=#FFFFFF;exitX=0.2;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="cb_prod" target="s3_prod">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1288" y="590" />
+              <mxPoint x="1073" y="590" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_prod_cf" value="invalidate /*" style="edgeStyle=orthogonalEdgeStyle;rounded=1;dashed=1;html=1;strokeColor=#047857;strokeWidth=2;fontSize=11;labelBackgroundColor=#FFFFFF;exitX=0.84;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="cb_prod" target="cf_prod">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Staging & Prod Serving Flow -->
+        <mxCell id="e_u_stg" value="HTTPS GET" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#334155;strokeWidth=2;fontSize=11;labelBackgroundColor=#FFFBEB;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="env_staging_box" source="user_staging" target="cf_staging">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_cf_oac_stg" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#D97706;strokeWidth=2;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="env_staging_box" source="cf_staging" target="oac_staging">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_oac_s3_stg" value="s3:GetObject" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#D97706;strokeWidth=2;fontSize=10.5;labelBackgroundColor=#FFFBEB;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="env_staging_box" source="oac_staging" target="s3_staging">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="e_u_prod" value="HTTPS GET" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#334155;strokeWidth=2;fontSize=11;labelBackgroundColor=#ECFDF5;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="env_prod_box" source="user_prod" target="cf_prod">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_cf_oac_prod" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#059669;strokeWidth=2;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="env_prod_box" source="cf_prod" target="oac_prod">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_oac_s3_prod" value="s3:GetObject" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#059669;strokeWidth=2;fontSize=10.5;labelBackgroundColor=#ECFDF5;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="env_prod_box" source="oac_prod" target="s3_prod">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Monitoring Links (routed in wide outer corridors with labels in open horizontal spans) -->
+        <mxCell id="e_mon_1" value="FailedBuilds Metric" style="edgeStyle=orthogonalEdgeStyle;rounded=1;dashed=1;html=1;strokeColor=#DC2626;strokeWidth=1.8;fontSize=11;labelBackgroundColor=#FFFFFF;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="cb_staging" target="cw_alarm">
+          <mxGeometry x="0.68" relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="70" y="493" />
+              <mxPoint x="70" y="1069" />
+            </Array>
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="e_mon_2" value="FailedBuilds Metric" style="edgeStyle=orthogonalEdgeStyle;rounded=1;dashed=1;html=1;strokeColor=#DC2626;strokeWidth=1.8;fontSize=11;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="cb_prod" target="cw_alarm">
+          <mxGeometry x="0.15" relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1690" y="493" />
+              <mxPoint x="1690" y="945" />
+              <mxPoint x="500" y="945" />
+            </Array>
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="e_mon_3" value="Trigger" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#DC2626;strokeWidth=2;fontSize=11;labelBackgroundColor=#FEF2F2;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="mon_box" source="cw_alarm" target="sns_topic">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="e_mon_4" value="Notify" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#DC2626;strokeWidth=2;fontSize=11;labelBackgroundColor=#FEF2F2;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="mon_box" source="sns_topic" target="subscribers">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

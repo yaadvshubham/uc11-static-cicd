@@ -1,0 +1,74 @@
+flowchart TB
+    %% UC11: Static Website CI/CD with S3, CloudFront (OAC), and Multi-Environment
+
+    dev["Developer"]
+    github["GitHub Repository\nyaadvshubham/uc11-static-cicd\n(Branch: main)"]
+    conn["AWS CodeConnections\n(CodeStarSourceConnection)"]
+
+    dev -->|"git push origin main"| github
+    github -->|"Webhook Trigger"| conn
+
+    subgraph PIPELINE["AWS CodePipeline (uc11-dept-portal-pipeline)"]
+        direction LR
+        s1["1. Source\nPull main branch"]
+        s2["2. Deploy_Staging\nRun Staging CodeBuild"]
+        s3["3. Approve_Production\nManual Approval Gate"]
+        s4["4. Deploy_Production\nRun Prod CodeBuild"]
+        artifacts[("Artifacts S3 Bucket\n(Private, KMS/SSE)")]
+
+        s1 --> s2 --> s3 --> s4
+        s1 -.->|"source_output"| artifacts
+    end
+
+    conn --> s1
+
+    subgraph BUILD["AWS CodeBuild (buildspec.yml)"]
+        direction TB
+        cb_stage["CodeBuild: Staging\nENV_NAME = staging\n1. Replace __ENV_NAME__\n2. Minify site/ -> dist/\n3. s3 sync --delete\n4. CloudFront invalidation /*"]
+        cb_prod["CodeBuild: Production\nENV_NAME = prod\n1. Replace __ENV_NAME__\n2. Minify site/ -> dist/\n3. s3 sync --delete\n4. CloudFront invalidation /*"]
+    end
+
+    s2 --> cb_stage
+    s4 --> cb_prod
+
+    subgraph STAGING["Staging Environment"]
+        direction TB
+        s3_stg[("Staging Private S3 Bucket\nBlock Public Access: ON\nBucket Policy: OAC SourceArn Only")]
+        oac_stg["CloudFront OAC\n(SigV4 Signing)"]
+        cf_stg["Staging CloudFront Distribution\nHTTPS (redirect-to-https)\ndefault_root_object: index.html"]
+        user_stg["End Users / QA Tester\n(Staging Verification)"]
+
+        user_stg -->|"HTTPS GET"| cf_stg
+        cf_stg -->|"Signed Request"| oac_stg
+        oac_stg -->|"s3:GetObject"| s3_stg
+    end
+
+    subgraph PROD["Production Environment"]
+        direction TB
+        s3_prod[("Prod Private S3 Bucket\nBlock Public Access: ON\nBucket Policy: OAC SourceArn Only")]
+        oac_prod["CloudFront OAC\n(SigV4 Signing)"]
+        cf_prod["Prod CloudFront Distribution\nHTTPS (redirect-to-https)\ndefault_root_object: index.html"]
+        user_prod["End Users\n(Live Production Traffic)"]
+
+        user_prod -->|"HTTPS GET"| cf_prod
+        cf_prod -->|"Signed Request"| oac_prod
+        oac_prod -->|"s3:GetObject"| s3_prod
+    end
+
+    cb_stage -->|"aws s3 sync dist/ --delete"| s3_stg
+    cb_stage -->|"create-invalidation /*"| cf_stg
+
+    cb_prod -->|"aws s3 sync dist/ --delete"| s3_prod
+    cb_prod -->|"create-invalidation /*"| cf_prod
+
+    subgraph MONITORING["Monitoring & Notifications"]
+        direction LR
+        cw["CloudWatch Metric Alarm\nuc11-build-failure-alarm\n(AWS/CodeBuild FailedBuilds >= 1)"]
+        sns["Amazon SNS Topic\nuc11-pipeline-alerts"]
+        notify["Ops / Team Alerts\n(Email / Subscriptions)"]
+
+        cw -->|"Trigger Alarm"| sns --> notify
+    end
+
+    cb_stage -.->|"Build Metrics"| cw
+    cb_prod -.->|"Build Metrics"| cw

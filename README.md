@@ -1,41 +1,53 @@
 # DevOps End Sem Project — UC11: Static Website CI/CD
 
-Multi-environment static website hosting and automated CI/CD pipeline on AWS using **Terraform**, **private Amazon S3 buckets**, **Amazon CloudFront with Origin Access Control (OAC)**, **AWS CodeBuild**, and **AWS CodePipeline**.
+Multi-environment static website hosting and automated CI/CD pipeline on AWS using **Terraform**, **private Amazon S3 buckets**, **Amazon CloudFront with Origin Access Control (OAC)**, **AWS CodeBuild**, **AWS CodePipeline**, and **CloudWatch + SNS monitoring**.
 
-## Team Members
+## Team Details
+- **Course**: IT317E — DevOps End Sem Project (UC11)
 - **Shubham Yadav** | Roll No: `2400290130166` | IT-C | 3rd Year
 - **Riya Govind Rao** | Roll No: `2400290130145` | IT-C | 3rd Year
 
 ---
 
-## Architecture Overview
+## Architecture
 
-```text
-GitHub (main)
-   │
-   ▼  (CodeStarSourceConnection)
-AWS CodePipeline
-   ├──► Stage 1: Source
-   ├──► Stage 2: Deploy_Staging ──► CodeBuild (ENV_NAME=staging)
-   │                                  ├─ Replace __ENV_NAME__ -> staging
-   │                                  ├─ Minify HTML/CSS/JS into dist/
-   │                                  ├─ aws s3 sync dist/ -> Staging S3 (Private)
-   │                                  └─ CloudFront Invalidation (/*)
-   ├──► Stage 3: Approve_Production (Manual Approval Gate)
-   └──► Stage 4: Deploy_Production ─► CodeBuild (ENV_NAME=prod)
-                                      ├─ Replace __ENV_NAME__ -> prod
-                                      ├─ Minify HTML/CSS/JS into dist/
-                                      ├─ aws s3 sync dist/ -> Prod S3 (Private)
-                                      └─ CloudFront Invalidation (/*)
+![UC11 Architecture](architecture.png)
 
-End User ──HTTPS──► CloudFront Distribution ──OAC (SigV4)──► Private S3 Bucket
-```
+> Editable diagram sources: [architecture.drawio](architecture.drawio) | [architecture.mmd](architecture.mmd)
 
-### Security Highlights
-- **Private S3 Origins**: All S3 buckets (`staging`, `prod`, and `pipeline-artifacts`) have `BlockPublicAcls`, `IgnorePublicAcls`, `BlockPublicPolicy`, and `RestrictPublicBuckets` enabled.
-- **Origin Access Control (OAC)**: S3 bucket policies allow `s3:GetObject` exclusively from `cloudfront.amazonaws.com` when `AWS:SourceArn` matches that environment's CloudFront distribution ARN.
-- **HTTPS Enforcement**: CloudFront uses `redirect-to-https`.
-- **No Hardcoded Credentials**: Terraform and CodeBuild rely on IAM roles and local AWS CLI profiles; `.gitignore` blocks `.terraform/`, `*.tfstate`, `*.tfstate.*`, and `.env`.
+### Core Components
+
+1. **Private S3 Origins + CloudFront OAC + HTTPS (`infra/s3_cloudfront.tf`)**
+   - Provisions separate private Amazon S3 buckets for `staging` and `prod` (`${project_name}-${env}-${account_id}`) in `us-east-1` with **Block Public Access** fully enabled (`block_public_acls`, `ignore_public_acls`, `block_public_policy`, `restrict_public_buckets = true`).
+   - Attaches **CloudFront Origin Access Control (OAC)** (`signing_behavior = "always"`, `signing_protocol = "sigv4"`) and restricts each S3 bucket policy to `s3:GetObject` from `cloudfront.amazonaws.com` only when `AWS:SourceArn` matches that environment's CloudFront distribution ARN.
+   - Enforces HTTPS (`viewer_protocol_policy = "redirect-to-https"`) with `default_root_object = "index.html"` and optional custom ACM certificate support (`var.acm_certificate_arn`).
+
+2. **4-Stage AWS CodePipeline (`infra/cicd.tf`)**
+   - **Stage 1 — `Source`**: Connects to GitHub (`yaadvshubham/uc11-static-cicd`, `main` branch) via `aws_codestarconnections_connection` (`CodeStarSourceConnection`) and stores `source_output` in a private artifacts S3 bucket.
+   - **Stage 2 — `Deploy_Staging`**: Triggers the `staging` CodeBuild project (`ENV_NAME=staging`) to build, minify, and deploy to the Staging S3 bucket and CloudFront distribution.
+   - **Stage 3 — `Approve_Production`**: Enforces a **Manual Approval** gate so the team can verify the live Staging URL before any changes reach Production.
+   - **Stage 4 — `Deploy_Production`**: Triggers the `prod` CodeBuild project (`ENV_NAME=prod`) using `source_output` to build, minify, and deploy to Production.
+
+3. **Build, Minification & Cache Invalidation (`buildspec.yml`)**
+   - **`install`**: Uses Node.js 20 and installs `html-minifier-terser`, `clean-css-cli`, and `terser`.
+   - **`pre_build`**: Copies `site/*` into `dist/` and replaces `__ENV_NAME__` in `dist/index.html` using `$ENV_NAME` (defaulting to `staging`).
+   - **`build`**: Minifies `dist/index.html`, `dist/styles.css`, and `dist/app.js`.
+   - **`post_build`**: Runs `aws s3 sync dist/ "s3://$TARGET_BUCKET" --delete` (removing stale files) and invalidates edge caches via `aws cloudfront create-invalidation --distribution-id "$DISTRIBUTION_ID" --paths "/*"`.
+
+4. **Monitoring & Failure Notifications (`infra/monitoring.tf`)**
+   - **CloudWatch Metric Alarm (`uc11-build-failure-alarm` / `uc11-dept-portal-build-failures`)**: Monitors `AWS/CodeBuild` metric `FailedBuilds` (`Sum`, `period = 300s`, `evaluation_periods = 1`, `threshold = 1`, `treat_missing_data = "notBreaching"`).
+   - **SNS Topic (`uc11-pipeline-alerts`)**: Receives alarm notifications whenever a build fails so the team is alerted immediately.
+
+---
+
+## AWS Well-Architected Framework Alignment
+
+| Pillar | Implementation in UC11 |
+| :--- | :--- |
+| **Security** | All S3 buckets block public access completely; CloudFront OAC (SigV4) + `AWS:SourceArn` bucket policies prevent direct bucket access; `redirect-to-https` enforces encryption in transit; CodeBuild and CodePipeline use least-privilege IAM roles with zero hardcoded AWS credentials (`.gitignore` excludes `.terraform/`, `*.tfstate*`, `.env`). |
+| **Reliability** | Separate `staging` and `prod` environments isolate pre-release testing; the `Approve_Production` manual gate prevents faulty builds from reaching end users; CloudWatch Alarm (`uc11-build-failure-alarm`) + SNS (`uc11-pipeline-alerts`) surface build failures quickly; Terraform IaC guarantees reproducible provisioning. |
+| **Performance Efficiency** | CloudFront serves static assets from global edge locations with compression (`compress = true`) and IPv6 enabled; `buildspec.yml` minifies HTML, CSS, and JS to minimize payload size; targeted `/*` invalidations propagate updates rapidly after `s3 sync --delete`. |
+| **Cost Optimization** | 100% serverless architecture with zero idle compute (no EC2, ECS, NAT Gateway, or ALB); pay-per-use S3 storage, CloudFront bandwidth, and `BUILD_GENERAL1_SMALL` CodeBuild minutes fit comfortably within AWS Free Tier / student credits; `force_destroy = true` simplifies full teardown. |
 
 ---
 
@@ -44,25 +56,29 @@ End User ──HTTPS──► CloudFront Distribution ──OAC (SigV4)──►
 ```text
 uc11-static-cicd/
 ├── site/
-│   ├── index.html          # Static page with __ENV_NAME__ placeholder & team details
-│   ├── styles.css          # Responsive styling with staging/prod badge themes
-│   └── app.js              # Interactive deployment status check button
+│   ├── index.html          # Static page with __ENV_NAME__ badge & team details
+│   ├── styles.css          # Responsive dark UI & staging/prod badge themes
+│   └── app.js              # Interactive "Check Deployment Status" script
 ├── infra/
-│   ├── providers.tf        # Terraform & AWS provider configuration
-│   ├── variables.tf        # Project, region, environment, and GitHub variables
-│   ├── s3_cloudfront.tf    # Per-environment S3 buckets, OAC, CloudFront & policies
+│   ├── providers.tf        # Terraform & AWS provider configuration (us-east-1)
+│   ├── variables.tf        # Project, region, environments & GitHub variables
+│   ├── s3_cloudfront.tf    # Private S3 buckets, OAC, CloudFront & bucket policies
 │   ├── cicd.tf             # Artifacts S3, IAM roles, CodeBuild & CodePipeline
-│   └── outputs.tf          # S3 buckets, CloudFront IDs/URLs & CI/CD outputs
-├── buildspec.yml           # CodeBuild steps: inject ENV_NAME, minify, sync, invalidate
+│   ├── monitoring.tf       # CloudWatch build failure alarm -> SNS topic
+│   └── outputs.tf          # S3 bucket names, CloudFront IDs/URLs & CI/CD outputs
+├── buildspec.yml           # CodeBuild instructions (inject env, minify, sync, invalidate)
+├── architecture.mmd        # Mermaid architecture diagram source
+├── architecture.drawio     # Draw.io XML architecture diagram source
+├── architecture.png        # Exported architecture diagram image
 ├── .gitignore              # Ignores .terraform/, *.tfstate, *.tfstate.*, .env
-└── README.md               # Architecture, setup, verification, and cleanup guide
+└── README.md               # Project documentation, setup, and cleanup guide
 ```
 
 ---
 
 ## Prerequisites
 
-Verify local tools and AWS IAM identity (never use the root account):
+Verify required CLI tools and confirm you are authenticated as an IAM user (not the AWS root account):
 
 ```powershell
 git --version
@@ -75,70 +91,61 @@ aws sts get-caller-identity
 
 ## Setup & Deployment
 
-### 1. Provision S3, CloudFront, and CodeBuild
-From the project root:
-
+### 1. Initialize and Provision Core Infrastructure
 ```powershell
 terraform -chdir=infra init
 terraform -chdir=infra plan
 terraform -chdir=infra apply
 ```
 
-### 2. Provision Full GitHub-Triggered CodePipeline (Optional / Recommended)
-Push this repository to GitHub (without `.terraform/` or `*.tfstate`), then apply with your GitHub `owner/repo`:
+### 2. Enable the 4-Stage GitHub CodePipeline
+Ensure the pre-existing SNS topic `uc11-pipeline-alerts` exists in `us-east-1` (if you want email alerts, subscribe your email to it), then apply with your GitHub repository:
 
 ```powershell
-terraform -chdir=infra apply -var="github_repository=YOUR_GITHUB_USER/uc11-static-cicd"
+terraform -chdir=infra apply -var="github_repository=yaadvshubham/uc11-static-cicd"
 ```
 
 After `apply` completes:
 1. Open **AWS Console → Developer Tools → Settings → Connections**.
-2. Locate the newly created `uc11-dept-portal-github` connection (status `Pending`).
-3. Click **Update pending connection** and complete the GitHub OAuth authorization once.
-4. Push a commit to `main` (or click **Release change** in CodePipeline) to run:
-   - **Deploy_Staging** → Verify `staging_cloudfront_url`
-   - **Approve_Production** → Approve in CodePipeline Console
-   - **Deploy_Production** → Verify `prod_cloudfront_url`
-
-### 3. Quick Manual Sync Test (Without Waiting for GitHub)
-To test S3 + CloudFront directly after `terraform apply`:
-
-```powershell
-$stagingBucket = terraform -chdir=infra output -raw staging_s3_bucket
-$stagingDistId = terraform -chdir=infra output -raw staging_cloudfront_distribution_id
-
-aws s3 sync site/ "s3://$stagingBucket" --delete
-aws cloudfront create-invalidation --distribution-id $stagingDistId --paths "/*"
-```
+2. Select `uc11-dept-portal-github` (status `Pending`) and click **Update pending connection** to complete GitHub OAuth authorization once.
+3. Push to `main` (or click **Release change** in CodePipeline):
+   - **Deploy_Staging** runs and updates `staging_cloudfront_url`.
+   - Review the Staging site, then approve **Approve_Production** in the CodePipeline console.
+   - **Deploy_Production** runs and updates `prod_cloudfront_url`.
 
 ---
 
 ## Verification
 
-1. Retrieve outputs:
+1. Display Terraform outputs:
    ```powershell
    terraform -chdir=infra output
    ```
-2. Open `staging_cloudfront_url` and `prod_cloudfront_url` in your browser:
-   - Confirm HTTPS loads cleanly.
-   - Confirm the **Active Environment** badge displays `STAGING` on staging and `PROD` on prod.
-   - Click **Check Deployment Status** and confirm it reports `LIVE & HEALTHY`.
-3. Confirm direct S3 URLs return `AccessDenied` (proving S3 remains private behind OAC).
+2. Open `staging_cloudfront_url` and `prod_cloudfront_url` in a browser:
+   - Verify HTTPS is active and the **Active Environment** badge displays `STAGING` vs `PROD`.
+   - Click **Check Deployment Status** and confirm it outputs `LIVE & HEALTHY` with the matching environment and host.
+3. Confirm direct S3 object URLs return `AccessDenied`, proving S3 buckets remain private behind CloudFront OAC.
 
 ---
 
-## Cleanup (Avoid Ongoing AWS Charges)
+## Cost Awareness & Cleanup
 
-Destroy all provisioned AWS resources after your demo/evaluation:
+- **Cost Awareness**: This project uses serverless AWS services (S3, CloudFront, CodeBuild, CodePipeline, CloudWatch, SNS) designed to stay within AWS Free Tier / student credit limits during short demos. Remember that active CodePipelines and stored artifacts/distributions can incur small monthly charges if left running indefinitely.
+- **Teardown After Demo/Evaluation**: Because `force_destroy = true` is configured on the S3 buckets, a single command cleanly removes all Terraform-managed resources:
 
 ```powershell
 terraform -chdir=infra destroy
 ```
 
-Verify no buckets or distributions remain:
+If you deployed with `github_repository` set, include the variable during destroy:
+
+```powershell
+terraform -chdir=infra destroy -var="github_repository=yaadvshubham/uc11-static-cicd"
+```
+
+Verify cleanup is complete:
 
 ```powershell
 aws s3 ls
 aws cloudfront list-distributions --query "DistributionList.Items[].{Id:Id,Comment:Comment,Status:Status}" --output table
 ```
-
