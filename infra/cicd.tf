@@ -209,10 +209,17 @@ data "aws_iam_policy_document" "codepipeline_permissions" {
     ]
   }
 
+  # Allow CodePipeline to pull source via AWS CodeStar Connections / CodeConnections
   statement {
-    effect    = "Allow"
-    actions   = ["codestar-connections:UseConnection"]
-    resources = [local.connection_arn]
+    effect = "Allow"
+    actions = [
+      "codestar-connections:UseConnection",
+      "codeconnections:UseConnection"
+    ]
+    resources = [
+      "arn:aws:codestar-connections:${var.region}:${data.aws_caller_identity.current.account_id}:connection/*",
+      "arn:aws:codeconnections:${var.region}:${data.aws_caller_identity.current.account_id}:connection/*"
+    ]
   }
 
   statement {
