@@ -3,79 +3,332 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DevOps End Sem Project — UC11: Static Website CI/CD</title>
+  <title>DevOps End Sem Project — Use Case 11: Static Website CI/CD</title>
+  <meta name="description" content="Use Case 11 Multi-Environment Static Website CI/CD End Semester Project on AWS with Terraform, Private S3, CloudFront OAC, CodePipeline, CodeBuild, and EventBridge + Lambda SNS Alerts." />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <main class="container">
-    <!-- Header Section: Project Title and Active Environment Badge -->
-    <header class="card hero-card">
-      <div class="hero-top">
-        <span class="tag">AWS S3 + CloudFront (OAC) + CodePipeline</span>
-        <div class="env-wrapper" aria-label="Active deployment environment">
-          <span class="env-label">Active Environment:</span>
-          <!-- __ENV_NAME__ is replaced during CodeBuild pre_build phase -->
-          <span id="env-badge" class="env-badge">__ENV_NAME__</span>
+  <!-- Sticky Top Navigation -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="#top" class="brand">
+        <span class="brand-mark" aria-hidden="true">Use Case 11</span>
+        <span class="brand-text">Static Website CI/CD</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="#overview">Overview</a>
+        <a href="#pipeline">Pipeline</a>
+        <a href="#architecture">Architecture</a>
+        <a href="#pillars">Well-Architected</a>
+        <a href="#verify">Live Check</a>
+        <a href="#team">Team</a>
+      </nav>
+
+      <div class="env-pill" aria-label="Active deployment environment">
+        <span class="env-dot" aria-hidden="true"></span>
+        <span class="env-label">ENV:</span>
+        <!-- __ENV_NAME__ is replaced during CodeBuild pre_build phase -->
+        <span id="env-badge" class="env-badge">__ENV_NAME__</span>
+      </div>
+    </div>
+  </header>
+
+  <main id="top" class="page-wrap">
+    <!-- Hero Section -->
+    <section id="overview" class="hero">
+      <div class="hero-content">
+        <span class="eyebrow">IT317E · DevOps End Semester Project · Use Case 11</span>
+        <h1>DevOps End Sem Project — Use Case 11: Static Website CI/CD</h1>
+        <p class="hero-lead">
+          Our DevOps End Semester Project automates multi-environment static web delivery on AWS using
+          <strong>Terraform</strong>. Every commit to GitHub <code>main</code> triggers
+          <strong>AWS CodePipeline</strong> and <strong>CodeBuild</strong> to inject environment context,
+          minify assets, sync to <strong>private Amazon S3 buckets</strong> behind
+          <strong>CloudFront Origin Access Control (OAC)</strong>, invalidate edge caches, and dispatch
+          human-readable <strong>SNS email alerts</strong> via EventBridge &amp; Python Lambda.
+        </p>
+
+        <div class="hero-actions">
+          <button id="hero-check-btn" type="button" class="btn btn-primary">
+            Run Live Deployment Check
+          </button>
+          <a href="#architecture" class="btn btn-secondary">Inspect Architecture</a>
         </div>
       </div>
 
-      <h1>DevOps End Sem Project — UC11: Static Website CI/CD</h1>
-      <p class="subtitle">
-        Automated multi-environment static website delivery using private Amazon S3 buckets,
-        CloudFront Origin Access Control (OAC), and AWS CodeBuild minification &amp; cache invalidation.
-      </p>
-    </header>
-
-    <!-- Architecture Highlights -->
-    <section class="grid" aria-label="Architecture overview">
-      <article class="card info-card">
-        <h2>Private S3 Origin</h2>
-        <p>Static assets are stored in environment-specific private S3 buckets with public access blocked.</p>
-      </article>
-      <article class="card info-card">
-        <h2>CloudFront + OAC</h2>
-        <p>Global HTTPS edge caching with Origin Access Control signing requests securely to S3.</p>
-      </article>
-      <article class="card info-card">
-        <h2>Multi-Env CI/CD</h2>
-        <p>CodeBuild injects environment tags, minifies assets, syncs to S3, and invalidates edge cache.</p>
-      </article>
+      <div class="hero-metrics" aria-label="Key architecture metrics">
+        <div class="metric-card">
+          <span class="metric-value">2 Envs</span>
+          <span class="metric-label">Isolated <code>staging</code> &amp; <code>prod</code> S3 + CloudFront stacks</span>
+        </div>
+        <div class="metric-card">
+          <span class="metric-value">4 Stages</span>
+          <span class="metric-label">Source → Staging → Manual Approval → Production</span>
+        </div>
+        <div class="metric-card">
+          <span class="metric-value">OAC SigV4</span>
+          <span class="metric-label">All 4 S3 Public Access Block flags enforced</span>
+        </div>
+        <div class="metric-card">
+          <span class="metric-value">Serverless</span>
+          <span class="metric-label">Zero EC2 / NAT Gateway · <code>us-east-1</code></span>
+        </div>
+      </div>
     </section>
 
-    <!-- Live Deployment Verification Panel -->
-    <section class="card status-card" aria-label="Deployment status verification">
-      <div class="status-header">
-        <div>
-          <h2>Deployment Verification Check</h2>
-          <p class="muted">Click below during demo to verify runtime environment, host, and JS execution.</p>
-        </div>
-        <button id="status-btn" type="button" class="btn-primary">
-          Check Deployment Status
+    <!-- End Semester Project Overview -->
+    <section id="about-project" class="section">
+      <div class="section-head">
+        <span class="section-kicker">End Semester Project Overview</span>
+        <h2>Problem Statement, Solution &amp; Project Objectives</h2>
+        <p>Built for the IT317E DevOps curriculum to demonstrate production-grade CI/CD automation, cloud security, and observability.</p>
+      </div>
+
+      <div class="pillar-grid">
+        <article class="card pillar-card">
+          <span class="pillar-tag">01 · Problem</span>
+          <h3>Why Manual Hosting Fails</h3>
+          <p>Manually uploading files to public S3 buckets risks data exposure, skips staging validation, leaves stale CloudFront caches, and provides no alert when a build breaks.</p>
+        </article>
+        <article class="card pillar-card">
+          <span class="pillar-tag">02 · Automation</span>
+          <h3>GitOps + Terraform IaC</h3>
+          <p>All S3, OAC, CloudFront, CodeBuild, CodePipeline, and monitoring resources are declared in Terraform modules so the entire stack deploys and cleans up repeatably.</p>
+        </article>
+        <article class="card pillar-card">
+          <span class="pillar-tag">03 · Promotion</span>
+          <h3>Staged Rollout &amp; Approval</h3>
+          <p>Commits automatically build and deploy to <strong>Staging</strong> first, then pause at a manual approval gate before updating <strong>Production</strong>—with formatted IST/UTC email alerts at every step.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- Interactive 4-Stage CI/CD Pipeline Explorer -->
+    <section id="pipeline" class="section">
+      <div class="section-head">
+        <span class="section-kicker">Automated Delivery Flow</span>
+        <h2>4-Stage AWS CodePipeline &amp; Buildspec Workflow</h2>
+        <p>Select any pipeline stage below to inspect how code moves safely from GitHub to Staging and Production.</p>
+      </div>
+
+      <div class="pipeline-tabs" role="tablist" aria-label="CodePipeline stages">
+        <button class="stage-tab active" role="tab" aria-selected="true" data-stage="source" type="button">
+          <span class="stage-num">01</span>
+          <span class="stage-name">Source</span>
+          <span class="stage-sub">GitHub main</span>
+        </button>
+        <button class="stage-tab" role="tab" aria-selected="false" data-stage="staging" type="button">
+          <span class="stage-num">02</span>
+          <span class="stage-name">Deploy_Staging</span>
+          <span class="stage-sub">CodeBuild</span>
+        </button>
+        <button class="stage-tab" role="tab" aria-selected="false" data-stage="approval" type="button">
+          <span class="stage-num">03</span>
+          <span class="stage-name">Approve_Production</span>
+          <span class="stage-sub">Manual Gate + Email</span>
+        </button>
+        <button class="stage-tab" role="tab" aria-selected="false" data-stage="prod" type="button">
+          <span class="stage-num">04</span>
+          <span class="stage-name">Deploy_Production</span>
+          <span class="stage-sub">CodeBuild + CDN</span>
         </button>
       </div>
 
-      <div id="status-output" class="status-output" role="status" aria-live="polite">
-        <p class="status-placeholder">Ready to verify deployment. Click "Check Deployment Status".</p>
+      <div id="stage-detail" class="card stage-detail" role="tabpanel" aria-live="polite">
+        <!-- Populated dynamically by app.js -->
       </div>
     </section>
 
-    <!-- Project Team Section -->
-    <section class="card team-card" aria-label="Project team members">
-      <h2>Project Team</h2>
-      <ul class="team-list">
-        <li class="team-member">
-          <span class="member-dot" aria-hidden="true"></span>
-          <span>Shubham Yadav | Roll No: 2400290130166 | IT-C | 3rd Year</span>
-        </li>
-        <li class="team-member">
-          <span class="member-dot" aria-hidden="true"></span>
-          <span>Riya Govind Rao | Roll No: 2400290130145 | IT-C | 3rd Year</span>
-        </li>
-      </ul>
+    <!-- Architecture Diagram & Technical Breakdown -->
+    <section id="architecture" class="section">
+      <div class="section-head">
+        <span class="section-kicker">Infrastructure as Code</span>
+        <h2>End-to-End AWS Architecture &amp; Security Controls</h2>
+        <p>All AWS resources are modularly defined in <code>infra/</code> (<code>providers.tf</code>, <code>variables.tf</code>, <code>s3_cloudfront.tf</code>, <code>cicd.tf</code>, <code>monitoring.tf</code>, <code>outputs.tf</code>).</p>
+      </div>
+
+      <div class="arch-layout">
+        <figure class="card arch-figure">
+          <img
+            id="arch-img"
+            src="assets/architecture.png"
+            alt="Use Case 11 Multi-Environment Static Website CI/CD Architecture Diagram"
+            loading="lazy"
+          />
+          <figcaption class="arch-caption">
+            <span>Use Case 11 Architecture: Developer → GitHub → CodePipeline → CodeBuild → Private S3 + OAC + CloudFront + EventBridge Lambda SNS</span>
+            <button id="zoom-arch-btn" type="button" class="btn btn-ghost">Zoom Diagram</button>
+          </figcaption>
+        </figure>
+
+        <div class="feature-stack">
+          <article class="card feature-card">
+            <h3>Private S3 + CloudFront OAC</h3>
+            <p>
+              Both <code>staging</code> and <code>prod</code> S3 buckets enforce
+              <code>BlockPublicAcls</code>, <code>IgnorePublicAcls</code>, <code>BlockPublicPolicy</code>,
+              and <code>RestrictPublicBuckets</code>. Bucket policies grant <code>s3:GetObject</code> solely to
+              <code>cloudfront.amazonaws.com</code> when <code>AWS:SourceArn</code> matches the environment distribution.
+            </p>
+          </article>
+
+          <article class="card feature-card">
+            <h3>CodeBuild Minification (<code>buildspec.yml</code>)</h3>
+            <p>
+              Replaces <code>__ENV_NAME__</code> in <code>index.html</code>, minifies HTML, CSS, and JS via
+              <code>html-minifier-terser</code>, <code>clean-css-cli</code>, and <code>terser</code> into <code>dist/</code>,
+              syncs with <code>aws s3 sync --delete</code>, and invalidates CloudFront (<code>/*</code>).
+            </p>
+          </article>
+
+          <article class="card feature-card">
+            <h3>Formatted SNS Alerts (Lambda + EventBridge)</h3>
+            <p>
+              EventBridge routes pipeline executions, <code>Approve_Production</code> gates, and
+              <code>FailedBuilds</code> CloudWatch alarms to Python 3.12 Lambda
+              <code>uc11-dept-portal-sns-notifier</code>, sending structured IST/UTC emails via
+              <code>uc11-pipeline-alerts</code> instead of raw JSON.
+            </p>
+          </article>
+
+          <article class="card feature-card">
+            <h3>IAM Least Privilege &amp; Zero Hardcoded Secrets</h3>
+            <p>
+              Scoped IAM policies restrict CodeBuild, CodePipeline, and Lambda to exact S3 buckets,
+              CloudFront ARNs, CodeConnections, and SNS topic ARNs. No AWS keys exist in Git;
+              <code>force_destroy = true</code> enables clean <code>terraform destroy</code> teardown.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- AWS Well-Architected Framework -->
+    <section id="pillars" class="section">
+      <div class="section-head">
+        <span class="section-kicker">Cloud Design Principles</span>
+        <h2>AWS Well-Architected Framework Alignment</h2>
+      </div>
+
+      <div class="pillar-grid">
+        <article class="card pillar-card">
+          <span class="pillar-tag">Pillar 01</span>
+          <h3>Security</h3>
+          <p>Private S3 origins behind OAC (SigV4), HTTPS enforcement (<code>redirect-to-https</code>), least-privilege IAM roles, and <code>.gitignore</code> protection for state and secrets.</p>
+        </article>
+        <article class="card pillar-card">
+          <span class="pillar-tag">Pillar 02</span>
+          <h3>Reliability</h3>
+          <p>Isolated <code>staging</code> and <code>prod</code> stacks, manual approval gate before production release, CloudWatch + EventBridge failure alerting, and declarative Terraform IaC.</p>
+        </article>
+        <article class="card pillar-card">
+          <span class="pillar-tag">Pillar 03</span>
+          <h3>Performance Efficiency</h3>
+          <p>Global CloudFront edge caching with gzip/Brotli compression, IPv6 enabled, minified frontend assets, and instant <code>/*</code> cache invalidation on deploy.</p>
+        </article>
+        <article class="card pillar-card">
+          <span class="pillar-tag">Pillar 04</span>
+          <h3>Cost Optimization</h3>
+          <p>Serverless pay-per-use architecture (S3, CloudFront, CodeBuild <code>BUILD_GENERAL1_SMALL</code>, EventBridge, Lambda) designed for AWS Free Tier &amp; easy lab cleanup.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- Live Deployment Verification Panel -->
+    <section id="verify" class="section">
+      <div class="card status-card">
+        <div class="status-header">
+          <div>
+            <span class="section-kicker">Demo &amp; Viva Verification</span>
+            <h2>Live Deployment Health &amp; Environment Check</h2>
+            <p class="muted">Run a client-side verification check to inspect the active environment badge, CloudFront/origin host, asset integrity, and timestamp.</p>
+          </div>
+          <button id="status-btn" type="button" class="btn btn-primary">
+            Check Deployment Status
+          </button>
+        </div>
+
+        <div id="status-output" class="status-output" role="status" aria-live="polite">
+          <p class="status-placeholder">Click <strong>Check Deployment Status</strong> to verify live runtime health.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Team & Contributors Section -->
+    <section id="team" class="section">
+      <div class="section-head">
+        <span class="section-kicker">Project Team · KIET Group of Institutions · IT-C (3rd Year)</span>
+        <h2>Built by Shubham &amp; Riya</h2>
+        <p>Designed, automated, and verified end-to-end for the IT317E DevOps End Semester evaluation.</p>
+      </div>
+
+      <div class="team-showcase">
+        <div class="team-cards">
+          <article class="card member-card">
+            <img class="member-avatar" src="assets/shubham.jpg" alt="Shubham Yadav portrait" />
+            <div class="member-info">
+              <div class="member-top">
+                <h3>Shubham Yadav</h3>
+                <span class="role-badge">DevOps &amp; AWS Infra</span>
+              </div>
+              <p class="member-meta">Roll No: <code>2400290130166</code> · IT-C · 3rd Year</p>
+              <p class="member-desc">
+                Architected the Terraform IaC modules (<code>s3_cloudfront.tf</code>, <code>cicd.tf</code>),
+                OAC bucket security, CodeBuild pipeline automation, and AWS deployment validation.
+              </p>
+              <a class="member-link" href="https://github.com/yaadvshubham/uc11-static-cicd" target="_blank" rel="noopener noreferrer">
+                GitHub: @yaadvshubham
+              </a>
+            </div>
+          </article>
+
+          <article class="card member-card">
+            <img class="member-avatar" src="assets/riya.jpg" alt="Riya Govind Rao portrait" />
+            <div class="member-info">
+              <div class="member-top">
+                <h3>Riya Govind Rao</h3>
+                <span class="role-badge role-badge-alt">Frontend, Alerts &amp; Docs</span>
+              </div>
+              <p class="member-meta">Roll No: <code>2400290130145</code> · IT-C · 3rd Year</p>
+              <p class="member-desc">
+                Led the frontend UI/UX redesign, interactive verification checks, Python Lambda formatted
+                SNS notification workflow, and project documentation.
+              </p>
+              <a class="member-link" href="https://github.com/Riya364" target="_blank" rel="noopener noreferrer">
+                GitHub: @Riya364
+              </a>
+            </div>
+          </article>
+        </div>
+
+        <figure class="card team-photo-card">
+          <img src="assets/team.jpg" alt="Shubham Yadav and Riya Govind Rao — Use Case 11 Project Team" loading="lazy" />
+          <figcaption>
+            <strong>Team Use Case 11 · IT-C (3rd Year)</strong>
+            <span>Shubham Yadav &amp; Riya Govind Rao — DevOps End Sem Project</span>
+          </figcaption>
+        </figure>
+      </div>
     </section>
   </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <span>DevOps End Sem Project — Use Case 11: Static Website CI/CD</span>
+      <span>Powered by Terraform · Amazon S3 (OAC) · CloudFront · CodePipeline · EventBridge &amp; Lambda</span>
+    </div>
+  </footer>
+
+  <!-- Diagram Zoom Modal -->
+  <dialog id="arch-modal" class="arch-modal" aria-label="Zoomed architecture diagram">
+    <div class="modal-head">
+      <strong>Use Case 11 Architecture Diagram</strong>
+      <button id="close-modal-btn" type="button" class="btn btn-ghost">Close</button>
+    </div>
+    <img src="assets/architecture.png" alt="Use Case 11 Full Architecture Diagram" class="modal-img" />
+  </dialog>
 
   <script src="app.js"></script>
 </body>
 </html>
-
