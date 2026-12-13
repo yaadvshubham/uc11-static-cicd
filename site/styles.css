@@ -530,6 +530,131 @@ code {
   color: var(--text-secondary);
 }
 
+/* Cost & Free Credits Card */
+.cost-card {
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.2rem;
+}
+
+.cost-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem;
+}
+
+.cost-status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.4rem 0.85rem;
+  border-radius: 999px;
+  background: rgba(52, 211, 153, 0.12);
+  border: 1px solid rgba(52, 211, 153, 0.32);
+  color: #a7f3d0;
+  font-size: 0.85rem;
+}
+
+.cost-pulse {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--success);
+  flex-shrink: 0;
+}
+
+.cost-toggle {
+  display: inline-flex;
+  background: rgba(7, 13, 26, 0.85);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.2rem;
+  gap: 0.2rem;
+}
+
+.cost-toggle-btn {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.82rem;
+  font-weight: 700;
+  padding: 0.45rem 0.85rem;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.cost-toggle-btn.active {
+  background: rgba(56, 189, 248, 0.18);
+  color: var(--accent);
+}
+
+.cost-table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: rgba(7, 13, 26, 0.72);
+}
+
+.cost-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+  text-align: left;
+}
+
+.cost-table th,
+.cost-table td {
+  padding: 0.78rem 1rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.cost-table thead th {
+  font-size: 0.76rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  background: rgba(15, 23, 42, 0.9);
+}
+
+.cost-table tbody td {
+  color: var(--text-secondary);
+}
+
+.cost-table tbody td strong {
+  color: var(--text-primary);
+}
+
+.cost-table tfoot th {
+  border-bottom: none;
+  background: rgba(15, 23, 42, 0.95);
+  color: var(--text-primary);
+  font-size: 0.94rem;
+}
+
+.cost-val,
+.cost-total {
+  white-space: nowrap;
+  text-align: right;
+  font-weight: 700;
+  color: var(--success);
+}
+
+.cost-notes {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  font-size: 0.86rem;
+  color: var(--text-muted);
+}
+
+.cost-notes strong {
+  color: var(--text-secondary);
+}
+
 /* Status Verification Card */
 .status-card {
   padding: 1.6rem;

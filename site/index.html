@@ -21,6 +21,7 @@
         <a href="#pipeline">Pipeline</a>
         <a href="#architecture">Architecture</a>
         <a href="#pillars">Well-Architected</a>
+        <a href="#cost">Cost</a>
         <a href="#verify">Live Check</a>
         <a href="#team">Team</a>
       </nav>
@@ -232,6 +233,93 @@
           <h3>Cost Optimization</h3>
           <p>Serverless pay-per-use architecture (S3, CloudFront, CodeBuild <code>BUILD_GENERAL1_SMALL</code>, EventBridge, Lambda) designed for AWS Free Tier &amp; easy lab cleanup.</p>
         </article>
+      </div>
+    </section>
+
+    <!-- Cost & Free Credits Estimation -->
+    <section id="cost" class="section">
+      <div class="section-head">
+        <span class="section-kicker">Cost Awareness &amp; FinOps</span>
+        <h2>Cost &amp; Free Credits Estimation</h2>
+        <p>
+          Currently deployed under <strong>AWS Free Tier / Student Credits</strong> for academic evaluation
+          (<code>IT317E-UC11</code>) using a 100% serverless architecture with zero idle servers.
+        </p>
+      </div>
+
+      <div class="card cost-card">
+        <div class="cost-toolbar">
+          <div class="cost-status-badge">
+            <span class="cost-pulse" aria-hidden="true"></span>
+            <span>Active Billing Mode: <strong>AWS Free Tier / Student Credits</strong></span>
+          </div>
+          <div class="cost-toggle" role="group" aria-label="Cost view selector">
+            <button id="cost-freetier-btn" type="button" class="cost-toggle-btn active" data-cost-mode="freetier">
+              Free Tier / Credits
+            </button>
+            <button id="cost-standard-btn" type="button" class="cost-toggle-btn" data-cost-mode="standard">
+              Unsubsidized Estimate
+            </button>
+          </div>
+        </div>
+
+        <div class="cost-table-wrap">
+          <table class="cost-table">
+            <thead>
+              <tr>
+                <th>AWS Service</th>
+                <th>Demo / Evaluation Usage (<code>us-east-1</code>)</th>
+                <th>Approx. Daily Cost</th>
+              </tr>
+            </thead>
+            <tbody id="cost-table-body">
+              <tr>
+                <td><strong>Amazon S3</strong> (Staging, Prod &amp; Artifacts)</td>
+                <td>&lt; 5 MB static assets, light GET/PUT syncs (5 GB / 20k GET Free Tier)</td>
+                <td class="cost-val">$0.00 / day</td>
+              </tr>
+              <tr>
+                <td><strong>Amazon CloudFront + OAC</strong> (2 Distributions)</td>
+                <td>HTTPS demo traffic (1 TB transfer &amp; 10M requests/mo Always Free)</td>
+                <td class="cost-val">$0.00 / day</td>
+              </tr>
+              <tr>
+                <td><strong>AWS CodePipeline</strong> (<code>uc11-dept-portal-pipeline</code>)</td>
+                <td>1 active V1 pipeline (first active pipeline/month covered in Free Tier)</td>
+                <td class="cost-val">$0.00 / day</td>
+              </tr>
+              <tr>
+                <td><strong>AWS CodeBuild</strong> (2 Projects, <code>BUILD_GENERAL1_SMALL</code>)</td>
+                <td>~2–4 demo runs/day (~4–8 min/day; 100 build min/mo Free Tier)</td>
+                <td class="cost-val">$0.00 / day</td>
+              </tr>
+              <tr>
+                <td><strong>CloudWatch + EventBridge + Lambda + SNS</strong></td>
+                <td>1 alarm, pipeline/approval events, ~10 formatted emails/day (Free Tier)</td>
+                <td class="cost-val">$0.00 / day</td>
+              </tr>
+            </tbody>
+            <tfoot>
+              <tr>
+                <th colspan="2" id="cost-total-label">Estimated Daily Total (Under AWS Free Tier / Student Credits)</th>
+                <th id="cost-total-val" class="cost-total">~$0.00 / day</th>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+
+        <div class="cost-notes">
+          <p class="cost-disclaimer">
+            <strong>Estimate Disclaimer:</strong> Values shown above are an <em>approximate daily estimate</em> for
+            light academic demo usage and are <strong>not</strong> an official AWS billing invoice. Actual charges
+            depend on traffic volume, build frequency, cache invalidations, and regional AWS pricing.
+          </p>
+          <p class="cost-cleanup">
+            <strong>Post-Evaluation Cleanup:</strong> After viva/grading, destroy Terraform resources via
+            <code>terraform -chdir=infra destroy -var="github_repository=yaadvshubham/uc11-static-cicd"</code>
+            and delete the <code>uc11-pipeline-alerts</code> SNS topic to avoid any ongoing charges.
+          </p>
+        </div>
       </div>
     </section>
 

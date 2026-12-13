@@ -11,8 +11,77 @@
   const zoomArchBtn = document.getElementById("zoom-arch-btn");
   const archModal = document.getElementById("arch-modal");
   const closeModalBtn = document.getElementById("close-modal-btn");
+  const costTableBody = document.getElementById("cost-table-body");
+  const costTotalLabel = document.getElementById("cost-total-label");
+  const costTotalVal = document.getElementById("cost-total-val");
+  const costToggleBtns = document.querySelectorAll(".cost-toggle-btn");
 
   let checkCount = 0;
+
+  const COST_MODES = {
+    freetier: {
+      totalLabel: "Estimated Daily Total (Under AWS Free Tier / Student Credits)",
+      totalValue: "~$0.00 / day",
+      rows: [
+        {
+          service: "Amazon S3 (Staging, Prod & Artifacts)",
+          usage: "< 5 MB static assets, light GET/PUT syncs (5 GB / 20k GET Free Tier)",
+          cost: "$0.00 / day"
+        },
+        {
+          service: "Amazon CloudFront + OAC (2 Distributions)",
+          usage: "HTTPS demo traffic (1 TB transfer & 10M requests/mo Always Free)",
+          cost: "$0.00 / day"
+        },
+        {
+          service: "AWS CodePipeline (uc11-dept-portal-pipeline)",
+          usage: "1 active V1 pipeline (first active pipeline/month covered in Free Tier)",
+          cost: "$0.00 / day"
+        },
+        {
+          service: "AWS CodeBuild (2 Projects, BUILD_GENERAL1_SMALL)",
+          usage: "~2–4 demo runs/day (~4–8 min/day; 100 build min/mo Free Tier)",
+          cost: "$0.00 / day"
+        },
+        {
+          service: "CloudWatch + EventBridge + Lambda + SNS",
+          usage: "1 alarm, pipeline/approval events, ~10 formatted emails/day (Free Tier)",
+          cost: "$0.00 / day"
+        }
+      ]
+    },
+    standard: {
+      totalLabel: "Estimated Daily Total (Unsubsidized On-Demand Demo Rate)",
+      totalValue: "~$0.06 – $0.13 / day",
+      rows: [
+        {
+          service: "Amazon S3 (Staging, Prod & Artifacts)",
+          usage: "< 5 MB storage ($0.023/GB-mo) + light sync/read requests",
+          cost: "~$0.001 / day"
+        },
+        {
+          service: "Amazon CloudFront + OAC (2 Distributions)",
+          usage: "Light demo HTTPS traffic (< 0.5 GB/day out) + 1st 1,000 invalidations/mo free",
+          cost: "~$0.01 – $0.04 / day"
+        },
+        {
+          service: "AWS CodePipeline (uc11-dept-portal-pipeline)",
+          usage: "$1.00/active pipeline/month prorated across 30 days (if beyond 1st free pipeline)",
+          cost: "~$0.033 / day"
+        },
+        {
+          service: "AWS CodeBuild (2 Projects, BUILD_GENERAL1_SMALL)",
+          usage: "~4–8 build mins/day at $0.005/build-minute",
+          cost: "~$0.02 – $0.04 / day"
+        },
+        {
+          service: "CloudWatch + EventBridge + Lambda + SNS",
+          usage: "1 metric alarm (~$0.10/mo prorated) + EventBridge/Lambda/SNS pennies",
+          cost: "~$0.004 / day"
+        }
+      ]
+    }
+  };
 
   const STAGE_INFO = {
     source: {
@@ -214,9 +283,52 @@
     }
   }
 
-  // Initialize environment badge and default stage panel
+  function renderCostTable(modeKey) {
+    const mode = COST_MODES[modeKey];
+    if (!mode || !costTableBody || !costTotalLabel || !costTotalVal) {
+      return;
+    }
+
+    costToggleBtns.forEach(function (btn) {
+      btn.classList.toggle("active", btn.getAttribute("data-cost-mode") === modeKey);
+    });
+
+    costTableBody.innerHTML = "";
+    mode.rows.forEach(function (row) {
+      const tr = document.createElement("tr");
+
+      const tdService = document.createElement("td");
+      const strong = document.createElement("strong");
+      strong.textContent = row.service;
+      tdService.appendChild(strong);
+
+      const tdUsage = document.createElement("td");
+      tdUsage.textContent = row.usage;
+
+      const tdCost = document.createElement("td");
+      tdCost.className = "cost-val";
+      tdCost.textContent = row.cost;
+
+      tr.appendChild(tdService);
+      tr.appendChild(tdUsage);
+      tr.appendChild(tdCost);
+      costTableBody.appendChild(tr);
+    });
+
+    costTotalLabel.textContent = mode.totalLabel;
+    costTotalVal.textContent = mode.totalValue;
+  }
+
+  // Initialize environment badge, stage explorer, and cost view
   styleEnvironmentBadge(getActiveEnvironment());
   renderStage("source");
+  renderCostTable("freetier");
+
+  costToggleBtns.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      renderCostTable(btn.getAttribute("data-cost-mode"));
+    });
+  });
 
   stageTabs.forEach(function (tab) {
     tab.addEventListener("click", function () {
