@@ -2,10 +2,10 @@
 
 Multi-environment static website hosting and automated CI/CD pipeline on AWS using **Terraform**, **private Amazon S3 buckets**, **Amazon CloudFront with Origin Access Control (OAC)**, **AWS CodeBuild**, **AWS CodePipeline**, and **CloudWatch + SNS monitoring**.
 
-## Team Details
+## Team Details & Contributors
 - **Course**: IT317E — DevOps End Sem Project (UC11)
-- **Shubham Yadav** | Roll No: `2400290130166` | IT-C | 3rd Year   
-- **Riya Govind Rao** | Roll No: `2400290130145` | IT-C | 3rd Year -- frontend and documentation
+- **Shubham Yadav** (`yaadvshubham`) | Roll No: `2400290130166` | IT-C | 3rd Year
+- **Riya Govind Rao** ([Riya364](https://github.com/Riya364)) | Roll No: `2400290130145` | IT-C | 3rd Year — frontend, monitoring & documentation
 
 ---
 
@@ -34,9 +34,10 @@ Multi-environment static website hosting and automated CI/CD pipeline on AWS usi
    - **`build`**: Minifies `dist/index.html`, `dist/styles.css`, and `dist/app.js`.
    - **`post_build`**: Runs `aws s3 sync dist/ "s3://$TARGET_BUCKET" --delete` (removing stale files) and invalidates edge caches via `aws cloudfront create-invalidation --distribution-id "$DISTRIBUTION_ID" --paths "/*"`.
 
-4. **Monitoring & Failure Notifications (`infra/monitoring.tf`)**
+4. **Monitoring & Professional SNS Email Notifications (`infra/monitoring.tf` + `infra/lambda_notifier.py`)**
    - **CloudWatch Metric Alarm (`uc11-build-failure-alarm` / `uc11-dept-portal-build-failures`)**: Monitors `AWS/CodeBuild` metric `FailedBuilds` (`Sum`, `period = 300s`, `evaluation_periods = 1`, `threshold = 1`, `treat_missing_data = "notBreaching"`).
-   - **SNS Topic (`uc11-pipeline-alerts`)**: Receives alarm notifications whenever a build fails so the team is alerted immediately.
+   - **EventBridge + Python 3.12 Lambda (`uc11-dept-portal-sns-notifier`)**: Captures `CodePipeline Pipeline Execution State Change` (`STARTED`, `SUCCEEDED`, `FAILED`, `SUPERSEDED`), `Approve_Production` action events (`STARTED`, `SUCCEEDED`, `FAILED`), and `CloudWatch Alarm State Change` (`ALARM`), formatting them into clean, human-readable emails (with IST & UTC timestamps, execution ID, Staging/Prod CloudFront URLs, AWS Console link, and next steps) instead of raw JSON.
+   - **SNS Topic (`uc11-pipeline-alerts`)**: Receives formatted notifications from the Lambda notifier (scoped via least-privilege `sns:Publish`) and delivers them to subscribed team emails.
 
 ---
 
@@ -64,7 +65,8 @@ uc11-static-cicd/
 │   ├── variables.tf        # Project, region, environments & GitHub variables
 │   ├── s3_cloudfront.tf    # Private S3 buckets, OAC, CloudFront & bucket policies
 │   ├── cicd.tf             # Artifacts S3, IAM roles, CodeBuild & CodePipeline
-│   ├── monitoring.tf       # CloudWatch build failure alarm -> SNS topic
+│   ├── monitoring.tf       # CloudWatch alarm, EventBridge rule & Lambda SNS notifier
+│   ├── lambda_notifier.py  # Python 3.12 formatter for clean SNS pipeline/approval emails
 │   └── outputs.tf          # S3 bucket names, CloudFront IDs/URLs & CI/CD outputs
 ├── buildspec.yml           # CodeBuild instructions (inject env, minify, sync, invalidate)
 ├── architecture.mmd        # Mermaid architecture diagram source

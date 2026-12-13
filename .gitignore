@@ -2,4 +2,7 @@
 *.tfstate
 *.tfstate.*
 .env
+infra/*.zip
+__pycache__/
+*.pyc
 
