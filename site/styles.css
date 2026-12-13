@@ -72,6 +72,7 @@ code {
 
 .topbar-inner {
   max-width: 1140px;
+  width: 100%;
   margin: 0 auto;
   padding: 0.85rem 1.25rem;
   display: flex;
@@ -88,6 +89,7 @@ code {
   text-decoration: none;
   color: var(--text-primary);
   font-weight: 700;
+  min-width: 0;
 }
 
 .brand-mark {
@@ -172,11 +174,27 @@ code {
 /* Main Container & Sections */
 .page-wrap {
   max-width: 1140px;
+  width: 100%;
   margin: 0 auto;
   padding: 2.5rem 1.25rem 4rem;
   display: flex;
   flex-direction: column;
   gap: 4rem;
+}
+
+.hero,
+.section,
+.card,
+.metric-card,
+.stage-tab,
+.stage-detail-grid > *,
+.arch-layout > *,
+.team-showcase > *,
+.pillar-grid > *,
+.hero-metrics > *,
+.pipeline-tabs > * {
+  min-width: 0;
+  max-width: 100%;
 }
 
 .card {
@@ -209,15 +227,22 @@ code {
 }
 
 .hero h1 {
-  font-size: clamp(1.85rem, 4vw, 2.85rem);
+  font-size: clamp(1.5rem, 4.5vw, 2.85rem);
   line-height: 1.18;
   font-weight: 800;
   letter-spacing: -0.02em;
   margin-bottom: 1rem;
-  background: linear-gradient(135deg, #ffffff 30%, #bae6fd 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  overflow-wrap: break-word;
+  color: var(--text-primary);
+}
+
+@supports (-webkit-background-clip: text) {
+  .hero h1 {
+    background: linear-gradient(135deg, #ffffff 30%, #bae6fd 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
 }
 
 .hero-lead {
@@ -1089,7 +1114,7 @@ code {
   }
 }
 
-@media (max-width: 440px) {
+@media (max-width: 540px) {
   .brand-text {
     display: none;
   }

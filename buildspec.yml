@@ -22,12 +22,15 @@ phases:
       - mkdir -p dist
       # Copy static assets from site/ into dist/
       - cp -r site/* dist/
-      # Replace __ENV_NAME__ placeholder in dist/index.html safely using Node.js
+      # Replace __ENV_NAME__ and __BUILD_ID__ placeholders in dist/index.html safely using Node.js
       - |
         node -e "
           const fs = require('fs');
           const envName = process.env.ENV_NAME || 'staging';
-          const html = fs.readFileSync('site/index.html', 'utf8').replace(/__ENV_NAME__/g, envName);
+          const buildId = (process.env.CODEBUILD_RESOLVED_SOURCE_VERSION || Date.now().toString()).slice(0, 7);
+          const html = fs.readFileSync('site/index.html', 'utf8')
+            .replace(/__ENV_NAME__/g, envName)
+            .replace(/__BUILD_ID__/g, buildId);
           fs.writeFileSync('dist/index.html', html, 'utf8');
         "
 
@@ -51,7 +54,8 @@ phases:
       - |
         if [ -n "$TARGET_BUCKET" ]; then
           echo "Syncing dist/ to s3://$TARGET_BUCKET ..."
-          aws s3 sync dist/ "s3://$TARGET_BUCKET" --delete
+          aws s3 sync dist/ "s3://$TARGET_BUCKET" --delete --exclude "index.html" --cache-control "public, max-age=3600"
+          aws s3 cp dist/index.html "s3://$TARGET_BUCKET/index.html" --cache-control "no-cache, no-store, must-revalidate" --content-type "text/html"
         else
           echo "TARGET_BUCKET is not set. Skipping S3 sync."
         fi
