@@ -4,7 +4,7 @@ Multi-environment static website hosting and automated CI/CD pipeline on AWS usi
 
 ## Team Details & Contributors
 - **Course**: IT317E — DevOps End Sem Project (UC11)
-- **Shubham Yadav** (`yaadvshubham`) | Roll No: `2400290130166` | IT-C | 3rd Year
+- **Shubham Yadav** (`yaadvshubham`) | Roll No: `2400290130166` | IT-C | 3rd Year --- infrastructure and terraform 
 - **Riya Govind Rao** ([Riya364](https://github.com/Riya364)) | Roll No: `2400290130145` | IT-C | 3rd Year — frontend, monitoring & documentation
 
 ---
