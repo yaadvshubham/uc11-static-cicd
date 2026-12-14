@@ -22,8 +22,8 @@ Multi-environment static website hosting and automated CI/CD pipeline on AWS usi
    - Attaches **CloudFront Origin Access Control (OAC)** (`signing_behavior = "always"`, `signing_protocol = "sigv4"`) and restricts each S3 bucket policy to `s3:GetObject` from `cloudfront.amazonaws.com` only when `AWS:SourceArn` matches that environment's CloudFront distribution ARN.
    - Enforces HTTPS (`viewer_protocol_policy = "redirect-to-https"`) with `default_root_object = "index.html"` and optional custom ACM certificate support (`var.acm_certificate_arn`).
 
-2. **4-Stage AWS CodePipeline (`infra/cicd.tf`)**
-   - **Stage 1 — `Source`**: Connects to GitHub (`yaadvshubham/uc11-static-cicd`, `main` branch) via `aws_codestarconnections_connection` (`CodeStarSourceConnection`) and stores `source_output` in a private artifacts S3 bucket.
+2. **4-Stage AWS CodePipeline V2 (`infra/cicd.tf`)**
+   - **Stage 1 — `Source`**: Connects to GitHub (`yaadvshubham/uc11-static-cicd`, `main` branch) via `aws_codestarconnections_connection` (`CodeStarSourceConnection`, `DetectChanges = "true"`, `OutputArtifactFormat = "CODE_ZIP"`) with a V2 push trigger on `main`, storing `source_output` in a private artifacts S3 bucket.
    - **Stage 2 — `Deploy_Staging`**: Triggers the `staging` CodeBuild project (`ENV_NAME=staging`) to build, minify, and deploy to the Staging S3 bucket and CloudFront distribution.
    - **Stage 3 — `Approve_Production`**: Enforces a **Manual Approval** gate so the team can verify the live Staging URL before any changes reach Production.
    - **Stage 4 — `Deploy_Production`**: Triggers the `prod` CodeBuild project (`ENV_NAME=prod`) using `source_output` to build, minify, and deploy to Production.

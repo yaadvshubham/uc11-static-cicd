@@ -267,10 +267,11 @@ resource "aws_codepipeline" "static_site" {
       output_artifacts = ["source_output"]
 
       configuration = {
-        ConnectionArn    = local.connection_arn
-        FullRepositoryId = var.github_repository
-        BranchName       = var.github_branch
-        DetectChanges    = "true"
+        ConnectionArn        = local.connection_arn
+        FullRepositoryId     = var.github_repository
+        BranchName           = var.github_branch
+        DetectChanges        = "true"
+        OutputArtifactFormat = "CODE_ZIP"
       }
     }
   }
