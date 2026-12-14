@@ -245,8 +245,10 @@ resource "aws_iam_role_policy" "codepipeline" {
 resource "aws_codepipeline" "static_site" {
   count = local.create_pipeline ? 1 : 0
 
-  name     = "${var.project_name}-pipeline"
-  role_arn = aws_iam_role.codepipeline[0].arn
+  name           = "${var.project_name}-pipeline"
+  role_arn       = aws_iam_role.codepipeline[0].arn
+  pipeline_type  = "V2"
+  execution_mode = "SUPERSEDED"
 
   artifact_store {
     location = aws_s3_bucket.pipeline_artifacts.bucket
@@ -268,6 +270,21 @@ resource "aws_codepipeline" "static_site" {
         ConnectionArn    = local.connection_arn
         FullRepositoryId = var.github_repository
         BranchName       = var.github_branch
+        DetectChanges    = "true"
+      }
+    }
+  }
+
+  trigger {
+    provider_type = "CodeStarSourceConnection"
+
+    git_configuration {
+      source_action_name = "GitHub_Source"
+
+      push {
+        branches {
+          includes = [var.github_branch]
+        }
       }
     }
   }
